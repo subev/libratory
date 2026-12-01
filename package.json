@@ -32,8 +32,8 @@
     "lint:fix": "oxlint packages scripts e2e --fix"
   },
   "devDependencies": {
-    "oxlint": "^1.90.0",
-    "oxlint-tailwindcss": "^1.17.1",
+    "oxlint": "^1.95.0",
+    "oxlint-tailwindcss": "^1.17.2",
     "typescript": "^7.0.2"
   },
   "engines": {
@@ -79,7 +79,7 @@
     }
   },
   "dependencies": {
-    "defuddle": "^0.19.6",
+    "defuddle": "^0.19.13",
     "linkedom": "^0.18.15"
   }
 }
