@@ -19,20 +19,20 @@
     "cleanup:chunks": "tsx src/scripts/cleanup-chunk-wavs.ts"
   },
   "dependencies": {
-    "@ai-sdk/anthropic": "^4.0.95",
-    "@ai-sdk/google": "^4.0.110",
-    "@ai-sdk/mcp": "^2.0.89",
-    "@ai-sdk/openai": "^4.0.107",
-    "@ai-sdk/openai-compatible": "^3.0.83",
-    "@fastify/cors": "^11.4.0",
-    "@fastify/multipart": "^10.1.7",
-    "@fastify/rate-limit": "^11.2.2",
+    "@ai-sdk/anthropic": "^4.0.111",
+    "@ai-sdk/google": "^4.0.128",
+    "@ai-sdk/mcp": "^2.0.106",
+    "@ai-sdk/openai": "^4.0.125",
+    "@ai-sdk/openai-compatible": "^3.0.96",
+    "@fastify/cors": "^11.4.3",
+    "@fastify/multipart": "^10.1.9",
+    "@fastify/rate-limit": "^11.3.0",
     "@fastify/static": "^10.1.8",
     "@modelcontextprotocol/sdk": "^1.32.2",
-    "@noble/hashes": "2.3.0",
-    "@trpc/server": "^11.23.0",
-    "@vivliostyle/cli": "11.2.0",
-    "ai": "^7.0.161",
+    "@noble/hashes": "2.4.0",
+    "@trpc/server": "^11.32.2",
+    "@vivliostyle/cli": "11.6.0",
+    "ai": "^7.0.184",
     "diff": "^9.0.0",
     "dotenv": "^17.4.2",
     "drizzle-orm": "^0.45.4",
@@ -47,11 +47,11 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@types/node": "^22.20.5",
+    "@types/node": "^22.20.7",
     "@types/qrcode": "^1.5.6",
     "drizzle-kit": "^0.31.11",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
-    "vitest": "^5.1.0"
+    "vitest": "^5.1.2"
   }
 }
