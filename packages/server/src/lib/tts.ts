@@ -50,7 +50,7 @@ type SynthesizeOptions = {
 };
 
 type ParsedTtsVoice = {
-  engine: "kokoro" | "bg-mms" | "bg-bgtts" | "bg-piper" | "say" | "cartesia" | "elevenlabs" | "pocket" | "loudkit";
+  engine: "kokoro" | "bg-mms" | "bg-bgtts" | "piper" | "say" | "cartesia" | "elevenlabs" | "pocket" | "loudkit";
   voice: string;
   raw: string;
 };
@@ -122,7 +122,11 @@ function firstSentence(text: string): string {
 }
 const BG_MMS_VOICES = new Set(["bul"]);
 const BG_BGTTS_VOICES = new Set(["female", "male", "male2"]);
-const BG_PIPER_VOICES = new Set(["dimitar"]);
+// Piper serves several languages; the id prefix carries the language and the voice allow-list
+const PIPER_LANGUAGES: [prefix: string, language: string, voices: Set<string>][] = [
+  ["bg-piper:", "bg", new Set(["dimitar"])],
+  ["pl-piper:", "pl", new Set(["gosia", "darkman"])],
+];
 // Installed system voices are discovered at synthesis time; ids only need to be safe slugs
 const SAY_VOICE_PATTERN = /^[a-z0-9][a-z0-9-]*$/;
 // Cartesia voice ids are UUIDs from the live library
@@ -175,12 +179,14 @@ export function parseTtsVoice(rawVoice: string): ParsedTtsVoice {
     return { engine: "bg-bgtts", voice, raw: rawVoice };
   }
 
-  if (rawVoice.startsWith("bg-piper:")) {
-    const voice = rawVoice.slice("bg-piper:".length);
-    if (!BG_PIPER_VOICES.has(voice)) {
+  const piper = PIPER_LANGUAGES.find(([prefix]) => rawVoice.startsWith(prefix));
+  if (piper) {
+    const [prefix, , voices] = piper;
+    const voice = rawVoice.slice(prefix.length);
+    if (!voices.has(voice)) {
       throw new Error(`Unsupported voice ID: ${rawVoice}`);
     }
-    return { engine: "bg-piper", voice, raw: rawVoice };
+    return { engine: "piper", voice, raw: rawVoice };
   }
 
   if (rawVoice.startsWith("say:")) {
@@ -261,6 +267,9 @@ export async function getPreviewTextForVoice(voice: string, language: string | n
   if (resolved.engine === "elevenlabs") {
     const elevenVoice = await findElevenLabsVoice(resolved.voice);
     return firstSentence(previewTextFor(elevenVoice?.language.split(/[_-]/)[0]?.toLowerCase() ?? "en"));
+  }
+  if (resolved.engine === "piper") {
+    return previewTextFor(PIPER_LANGUAGES.find(([prefix]) => resolved.raw.startsWith(prefix))?.[1] ?? "bg");
   }
   return BULGARIAN_PREVIEW_TEXT;
 }
@@ -411,7 +420,7 @@ export async function synthesize({ inputText, outputPath, voice, speed, chunkPre
     return;
   }
 
-  if (resolved.engine === "bg-piper") {
+  if (resolved.engine === "piper") {
     await synthesizeChunkedBackend({
       backendName: "Piper",
       scriptPath: PIPER_SCRIPT,

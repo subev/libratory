@@ -168,3 +168,11 @@ unbuilt. Two findings change the gotchas list:
 - **1.8.0 can return phoneme alignments** (`include_alignments=True`; patches the ONNX graph in
   memory, needs the `onnx` package). Wired 2026-10-06 (`scripts/phoneme_words.py`): word timings for
   every Piper voice, and the general engine inherits them.
+
+### 2026-12-23: Polish voices, as `pl-piper:gosia`/`pl-piper:darkman`
+
+The same `.venv-piper` and script now carry `pl_PL-gosia-medium` and `pl_PL-darkman-medium` (CC0,
+same NabuCasa dataset as `dimitar`), chosen per voice between `bg_speech` and the new
+`scripts/pl_speech.py`. The ids keep the `pl-` prefix to stay clear of loudkit's same-named
+gosia/darkman. The general engine above is still unbuilt; when it lands, both prefixes fold into
+`piper:<key>`.

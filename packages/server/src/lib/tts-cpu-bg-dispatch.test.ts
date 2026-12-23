@@ -79,6 +79,16 @@ describe("tts CPU Bulgarian dispatcher", () => {
     );
   });
 
+  it("runs the Polish Piper voices in the same venv", async () => {
+    await synthesize({ inputText: "Dzień dobry, świecie.", outputPath: "/tmp/out.wav", voice: "pl-piper:gosia", speed: 1 });
+
+    expect(mockSpawn).toHaveBeenCalledWith(
+      expect.stringMatching(/\.venv-piper\/bin\/python$/),
+      expect.arrayContaining([expect.stringMatching(/synthesize_piper_tts\.py$/), "--voice", "gosia"]),
+      expect.any(Object),
+    );
+  });
+
   it("says how to install an engine whose venv was never built", async () => {
     spawnFails.current = true;
 

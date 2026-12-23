@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Piper (piper-tts, GPL-3.0, run as a subprocess) with the Bulgarian `dimitar` voice (CC0).
+"""Piper (piper-tts, GPL-3.0, run as a subprocess) with the Bulgarian `dimitar` and Polish
+`gosia`/`darkman` voices (all CC0).
 
 Runs in its own venv (.venv-piper): onnxruntime and numpy 2 must not touch the main env's pins.
 ONNX on the CPU, ~20x realtime, and the one local Bulgarian engine with working speed control
 (`length_scale` = 1 / speed). espeak-ng, bundled in the wheel, expands digits in any language;
-bg_speech still runs first for dates, currency and abbreviations, which espeak reads letter by letter.
+bg_speech (Bulgarian) and pl_speech (Polish) still run first for dates, currency and abbreviations,
+which espeak reads letter by letter.
 
 Every chunk also gets word timings from Piper's own phoneme durations (phoneme_words.py), written
 beside the chunk WAV as Kokoro's are, so the read-along lights words, not just sentences.
@@ -20,13 +22,20 @@ import numpy as np
 import soundfile as sf
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from bg_speech import speakable  # noqa: E402
+from bg_speech import speakable as speakable_bg  # noqa: E402
+from pl_speech import speakable as speakable_pl  # noqa: E402
 from phoneme_words import chunk_words  # noqa: E402
 from chunk_io import load_existing_chunk, read_chunks, write_chunk_manifest, write_chunk_words  # noqa: E402
 
 VOICE_REPO = "rhasspy/piper-voices"
 VOICE_REVISION = "6249c8a9178e606f0de19227d5426e5dfaf9fc9e"
-VOICES = {"dimitar": "bg/bg_BG/dimitar/medium/bg_BG-dimitar-medium"}
+# The stem's first segment is the language: the normalizer is chosen from it
+VOICES = {
+    "dimitar": "bg/bg_BG/dimitar/medium/bg_BG-dimitar-medium",
+    "gosia": "pl/pl_PL/gosia/medium/pl_PL-gosia-medium",
+    "darkman": "pl/pl_PL/darkman/medium/pl_PL-darkman-medium",
+}
+NORMALIZERS = {"bg": speakable_bg, "pl": speakable_pl}
 PAUSE_MS = 250
 
 
@@ -64,7 +73,7 @@ def voice_files(voice: str, local_only: bool) -> Path:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Synthesize Bulgarian text to WAV using Piper")
+    parser = argparse.ArgumentParser(description="Synthesize Bulgarian or Polish text to WAV using Piper")
     parser.add_argument("--input")
     parser.add_argument("--output")
     parser.add_argument("--voice")
@@ -95,7 +104,7 @@ def main() -> None:
     try:
         model_path = voice_files(args.voice, local_only)
     except Exception as exc:
-        raise RuntimeError("The Piper Bulgarian voice is not downloaded — run `pnpm run setup`") from exc
+        raise RuntimeError(f"The Piper voice {args.voice} is not downloaded — run `pnpm run setup`") from exc
     # Patches the graph in memory to return per-phoneme sample counts; without the onnx package it
     # loads unpatched and every chunk simply has no word timings
     voice = PiperVoice.load(str(model_path), include_alignments=True, espeak_data_dir=espeak_data_dir())
@@ -104,6 +113,7 @@ def main() -> None:
         return "".join("".join(sentence) for sentence in voice.phonemize(token))
     sample_rate = voice.config.sample_rate
     config = SynthesisConfig(length_scale=1 / args.speed)
+    normalize = NORMALIZERS[VOICES[args.voice].split("/", 1)[0]]
 
     chunks = read_chunks(args.input)
     if args.chunks_dir:
@@ -122,7 +132,7 @@ def main() -> None:
         # A chunk spoken before word timings existed is spoken again; Piper does it in a fraction of a second
         waveform = load_existing_chunk(args.chunks_dir, index, needs_words=True)
         if waveform is None:
-            spoken = speakable(chunk)
+            spoken = normalize(chunk)
             pieces, timed = [], []
             offset = 0
             for part in voice.synthesize(spoken, syn_config=config, include_alignments=True):
