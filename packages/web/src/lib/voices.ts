@@ -5,6 +5,7 @@ import {
   languageOfStaticVoice,
   kokoroVoiceGroups,
   narratorVoices,
+  polishNarratorVoices,
   loudkitVoices,
   ENGINE_PREFIXES,
   normalizeVoiceId,
@@ -22,6 +23,7 @@ export {
   languageOfStaticVoice,
   kokoroVoiceGroups,
   narratorVoices,
+  polishNarratorVoices,
   loudkitVoices,
   engineForVoiceId,
   voiceHasWordTiming,
@@ -37,6 +39,7 @@ export {
 // Display grouping in the picker. Finer than `engine`, which lumps the Bulgarian narrators together.
 export function providerOfVoice(voice: Pick<Voice, "id">): string {
   if (voice.id.startsWith("bg-")) return "Bulgarian narrators";
+  if (voice.id.startsWith("pl-")) return "Polish narrators";
   if (voice.id.startsWith("pocket:")) return "Pocket TTS";
   if (voice.id.startsWith("loudkit:")) return "loudkit";
   if (voice.id.startsWith("say:")) return "macOS system";
@@ -45,7 +48,7 @@ export function providerOfVoice(voice: Pick<Voice, "id">): string {
   return "Kokoro";
 }
 
-export const PROVIDER_ORDER = ["Kokoro", "Pocket TTS", "loudkit", "Bulgarian narrators", "macOS system", "Cartesia", "ElevenLabs"];
+export const PROVIDER_ORDER = ["Kokoro", "Pocket TTS", "loudkit", "Bulgarian narrators", "Polish narrators", "macOS system", "Cartesia", "ElevenLabs"];
 
 
 export const LANGUAGE_LABELS: Record<string, string> = {
@@ -92,6 +95,7 @@ export function languageLabel(code: string): string {
 const voiceGroups: VoiceGroup[] = [
   ...kokoroVoiceGroups,
   { label: "Bulgarian", voices: narratorVoices },
+  { label: "Polish", voices: polishNarratorVoices },
   { label: "loudkit", voices: loudkitVoices },
 ];
 
@@ -104,6 +108,7 @@ function decorate(voice: Voice, engine: VoiceEngine): Voice {
 export const staticVoices: Voice[] = [
   ...kokoroVoiceGroups.flatMap((group) => group.voices).map((v) => decorate(v, "kokoro")),
   ...narratorVoices.map((v) => decorate(v, "narrators")),
+  ...polishNarratorVoices.map((v) => decorate(v, "narrators")),
   ...loudkitVoices.map((v) => decorate(v, "loudkit")),
 ];
 

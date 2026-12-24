@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clampSpeed, elevenlabsVoiceToEntry, speedRangeFor, voiceCoversLanguage, voiceHasWordTiming, voiceIsForeignIn } from "./voice-catalog.ts";
+import { clampSpeed, elevenlabsVoiceToEntry, languageOfStaticVoice, speedRangeFor, voiceCoversLanguage, voiceHasWordTiming, voiceIsForeignIn } from "./voice-catalog.ts";
 
 describe("voiceHasWordTiming", () => {
   it("names the engines that time words, and Kokoro everywhere but the languages written without spaces", () => {
@@ -14,10 +14,21 @@ describe("voiceHasWordTiming", () => {
     expect(voiceHasWordTiming("bg-mlx:narrator", "bg")).toBe(false);
     expect(voiceHasWordTiming("bg-mms:bul", "bg")).toBe(false);
     expect(voiceHasWordTiming("bg-piper:dimitar", "bg")).toBe(true);
+    expect(voiceHasWordTiming("pl-piper:gosia", "pl")).toBe(true);
     expect(voiceHasWordTiming("bg-bgtts:female", "bg")).toBe(true);
     expect(voiceHasWordTiming("loudkit:gosia", "pl")).toBe(true);
     expect(voiceHasWordTiming("say:daria", "bg")).toBe(false);
     expect(voiceHasWordTiming("pocket:en_female", "en")).toBe(false);
+  });
+});
+
+describe("languageOfStaticVoice", () => {
+  it("reads the language from the id prefix", () => {
+    expect(languageOfStaticVoice("bg-piper:dimitar")).toBe("bg");
+    expect(languageOfStaticVoice("pl-piper:gosia")).toBe("pl");
+    expect(languageOfStaticVoice("kokoro:af_heart")).toBe("en");
+    expect(languageOfStaticVoice("kokoro:ef_dora")).toBe("es");
+    expect(languageOfStaticVoice("af_heart")).toBe("en");
   });
 });
 

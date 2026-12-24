@@ -43,6 +43,7 @@ export const KOKORO_LANGUAGE_BY_PREFIX: Record<string, string> = {
 
 export function languageOfStaticVoice(voiceId: string): string {
   if (voiceId.startsWith("bg-")) return "bg";
+  if (voiceId.startsWith("pl-")) return "pl";
   if (voiceId.startsWith("kokoro:")) {
     return KOKORO_LANGUAGE_BY_PREFIX[voiceId.charAt("kokoro:".length)] ?? "en";
   }
@@ -149,6 +150,13 @@ export const narratorVoices: Voice[] = [
   { id: "bg-bgtts:male2", label: "BgTTS-38M male 2", gender: "M", grade: "38M", supportsSpeed: false, note: "BgTTS-38M V2, CPU", requiresEngine: "bgtts" },
 ];
 
+// Polish on the same Piper engine as bg-piper:dimitar (rhasspy/piper-voices, CC0); the pl- prefix
+// carries the language and keeps the ids clear of loudkit's same-named gosia/darkman.
+export const polishNarratorVoices: Voice[] = [
+  { id: "pl-piper:gosia", label: "Gosia (Piper)", gender: "F", grade: "VITS", supportsSpeed: true, note: "Piper, CPU", language: "pl", requiresEngine: "piper" },
+  { id: "pl-piper:darkman", label: "Darkman (Piper)", gender: "M", grade: "VITS", supportsSpeed: true, note: "Piper, CPU", language: "pl", requiresEngine: "piper" },
+];
+
 // loudkit's CC0 voices (its docs/voices/roster/provenance.json), each in the one language it reads.
 // carmen, colette, dante, henri and ines are left out: CC-BY readers from LibriVox-derived corpora
 // who never agreed to voice cloning. Only English has been checked by ear upstream.
@@ -209,6 +217,7 @@ export const ENGINE_PREFIXES: { prefix: string; engine: VoiceEngine; supportsSpe
   { prefix: "pocket:", engine: "pocket", supportsSpeed: false },
   { prefix: "loudkit:", engine: "loudkit", supportsSpeed: true },
   { prefix: "bg-piper:", engine: "narrators", supportsSpeed: true },
+  { prefix: "pl-piper:", engine: "narrators", supportsSpeed: true },
   { prefix: "bg-", engine: "narrators", supportsSpeed: false },
 ];
 
@@ -237,7 +246,7 @@ const UNSPACED_LANGUAGES = new Set(["zh", "ja"]);
 // loudkit's from its generator's self-attention (scripts/loudkit_attention.py).
 // Pocket, MMS and the macOS voices give chunk boundaries only.
 export function voiceHasWordTiming(voiceId: string, language?: string | null): boolean {
-  if (voiceId.startsWith("bg-piper:") || voiceId.startsWith("bg-bgtts:") || voiceId.startsWith("loudkit:")) return true;
+  if (voiceId.startsWith("bg-piper:") || voiceId.startsWith("pl-piper:") || voiceId.startsWith("bg-bgtts:") || voiceId.startsWith("loudkit:")) return true;
   const engine = engineForVoiceId(voiceId);
   if (engine === "cartesia") return true;
   // ElevenLabs times characters, and charactersToWords groups them at spaces — a sentence of

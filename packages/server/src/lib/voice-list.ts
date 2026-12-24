@@ -8,6 +8,7 @@ import {
   narratorVoices,
   pocketCustomVoiceToEntry,
   pocketVoiceToEntry,
+  polishNarratorVoices,
   sayVoiceToEntry,
   voiceCoversLanguage,
   voiceIsForeignIn,
@@ -76,6 +77,7 @@ export async function listAllVoices(filter: { language?: string; engine?: VoiceE
   const voices = [
     ...kokoroVoiceGroups.flatMap((g) => g.voices).map(tagged("kokoro")),
     ...narratorVoices.map(tagged("narrators")),
+    ...polishNarratorVoices.map(tagged("narrators")),
     ...loudkitVoices.map(tagged("loudkit")),
     ...pocketLanguages
       .filter((l) => l.installed)

@@ -37,7 +37,13 @@ describe("parseTtsVoice", () => {
 
   it("parses the BgTTS-38M and Piper Bulgarian voices", () => {
     expect(parseTtsVoice("bg-bgtts:male2")).toEqual({ engine: "bg-bgtts", voice: "male2", raw: "bg-bgtts:male2" });
-    expect(parseTtsVoice("bg-piper:dimitar")).toEqual({ engine: "bg-piper", voice: "dimitar", raw: "bg-piper:dimitar" });
+    expect(parseTtsVoice("bg-piper:dimitar")).toEqual({ engine: "piper", voice: "dimitar", raw: "bg-piper:dimitar" });
+  });
+
+  it("parses the Piper Polish voices and refuses unknown ones", () => {
+    expect(parseTtsVoice("pl-piper:gosia")).toEqual({ engine: "piper", voice: "gosia", raw: "pl-piper:gosia" });
+    expect(parseTtsVoice("pl-piper:darkman")).toEqual({ engine: "piper", voice: "darkman", raw: "pl-piper:darkman" });
+    expect(() => parseTtsVoice("pl-piper:dimitar")).toThrow(/unsupported voice/i);
   });
 
   it("parses loudkit's CC0 voices and refuses the CC-BY readers it ships beside them", () => {
@@ -116,6 +122,7 @@ describe("parseTtsVoice", () => {
     expect(() => parseTtsVoice("bg-mms:other")).toThrow(/unsupported voice/i);
     expect(() => parseTtsVoice("bg-bgtts:../ref")).toThrow(/unsupported voice/i);
     expect(() => parseTtsVoice("bg-piper:")).toThrow(/unsupported voice/i);
+    expect(() => parseTtsVoice("pl-piper:")).toThrow(/unsupported voice/i);
     expect(() => parseTtsVoice("say:")).toThrow(/unsupported voice/i);
     expect(() => parseTtsVoice("say:Daria (Enhanced)")).toThrow(/unsupported voice/i);
     expect(() => parseTtsVoice("kokoro:")).toThrow(/unsupported voice/i);
@@ -132,6 +139,11 @@ describe("parseTtsVoice", () => {
 describe("getPreviewTextForVoice", () => {
   it("returns Bulgarian sample text for the MMS voice", async () => {
     expect(await getPreviewTextForVoice("bg-mms:bul")).toMatch(/пролетна|утрин/i);
+  });
+
+  it("returns the voice's own language sample for Piper voices", async () => {
+    expect(await getPreviewTextForVoice("bg-piper:dimitar")).toMatch(/пролетна|утрин/i);
+    expect(await getPreviewTextForVoice("pl-piper:gosia")).toMatch(/spokój|wiosenne/i);
   });
 
   it("returns an English sample for Kokoro voices", async () => {
