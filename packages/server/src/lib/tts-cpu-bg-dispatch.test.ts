@@ -51,6 +51,7 @@ vi.mock("./kokoro.ts", () => ({
 }));
 
 import { synthesize } from "./tts.ts";
+import { piperModelsDir } from "./piper-voices.ts";
 
 describe("tts CPU Bulgarian dispatcher", () => {
   beforeEach(() => {
@@ -84,8 +85,8 @@ describe("tts CPU Bulgarian dispatcher", () => {
 
     expect(mockSpawn).toHaveBeenCalledWith(
       expect.stringMatching(/\.venv-piper\/bin\/python$/),
-      expect.arrayContaining([expect.stringMatching(/synthesize_piper_tts\.py$/), "--voice", "gosia"]),
-      expect.any(Object),
+      expect.arrayContaining([expect.stringMatching(/synthesize_piper_tts\.py$/), "--voice", "gosia", "--models-dir", piperModelsDir()]),
+      expect.objectContaining({ env: expect.objectContaining({ HF_HUB_OFFLINE: "1" }) }),
     );
   });
 

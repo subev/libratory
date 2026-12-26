@@ -86,9 +86,13 @@ product, the upside is two extra voices out of 26.
   choice (`ELEVENLABS_MODEL`) doubles or halves what a free month buys. At list overage rates a
   ten-hour book is $25–50, which is why this engine exists for demos and samples rather
   than for a library.
-- **Piper** (`bg-piper:`, `pl-piper:`) — the engine (`piper-tts`) is GPL-3.0 and runs as a subprocess, so it
-  does not reach Libratory's own licence. The `dimitar`, `gosia` and `darkman` voices are CC0 on a
-  CC0 dataset (NabuCasa voice-datasets), each finetuned from the English `lessac` voice.
+- **Piper** (`bg-piper:`, `pl-piper:`) runs `piper-tts` (GPL-3.0) as a subprocess. The model
+  cards list the recordings as CC0. The Bulgarian [Dimitar](https://huggingface.co/rhasspy/piper-voices/blob/6249c8a9178e606f0de19227d5426e5dfaf9fc9e/bg/bg_BG/dimitar/medium/MODEL_CARD)
+  remains on the original Lessac-based revision. The Polish voices use the retrained
+  [Gosia](https://huggingface.co/rhasspy/piper-voices/blob/6992629d6fdfcf57cbf19cae34e747a532a390f6/pl/pl_PL/gosia/medium/MODEL_CARD)
+  (`hifi_tts_92` base) and [Darkman](https://huggingface.co/rhasspy/piper-voices/blob/6992629d6fdfcf57cbf19cae34e747a532a390f6/pl/pl_PL/darkman/medium/MODEL_CARD)
+  (`rdh` base). [Piper's training data guide](https://github.com/OHF-Voice/piper1-gpl/blob/main/docs/COMMERCIAL_USE.md)
+  lists both retrained voices. The dataset licence alone does not establish a licence for the weights.
 - **BgTTS-38M V2** (`bg-bgtts:`) — weights and code Apache-2.0; MioCodec MIT; WavLM base+ (pulled by
   MioCodec through torchaudio) MIT. The training data is the author's own Bulgarian set, whose
   sources the card does not state — check that before commercial use. The three voices are the

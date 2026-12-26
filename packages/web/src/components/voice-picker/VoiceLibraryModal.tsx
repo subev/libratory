@@ -191,7 +191,10 @@ export function VoiceLibraryModal({
 
   const { data: engines } = trpc.models.engines.useQuery(undefined, {
     staleTime: 30_000,
-    refetchInterval: (q) => (Object.values(q.state.data?.install ?? {}).some((i) => i.installing) ? 1500 : false),
+    refetchInterval: (q) =>
+      Object.values(q.state.data?.install ?? {}).some((i) => i.installing) || q.state.data?.piperVoices?.some((v) => v.downloading)
+        ? 1500
+        : false,
   });
   // An engine the app can build is offered where one of its voices reads the language on screen
   const offeredInstalls = (["bgtts", "loudkit"] as const).filter(

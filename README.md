@@ -228,7 +228,7 @@ Every engine covers a different set, so the answer to "does it do language X" de
 | English | 10 | loudkit (opt-in) |
 | Spanish, Italian, European Portuguese | 1 each | loudkit (opt-in) |
 | Bulgarian | 5 + system | BgTTS-38M (3 voices, opt-in), Piper Dimitar, MMS Bulgarian, macOS `Daria` |
-| Polish | 4 | Piper Gosia/Darkman, loudkit (2, opt-in) |
+| Polish | 2 per engine | Gosia and Darkman in Piper (63 MB each, download separately in the picker) and loudkit (opt-in) |
 | French, Spanish, Italian, Brazilian Portuguese | 2 each | Kokoro |
 | Hindi | 4 | Kokoro |
 | Mandarin Chinese | 8 | Kokoro |
@@ -248,7 +248,8 @@ An AI provider key (DeepSeek, OpenAI, Anthropic, Gemini) drives the text feature
 | Kokoro | The GPU where there is one (Metal on a Mac), else the CPU | The most natural local English voices |
 | Pocket TTS | CPU, ~12x realtime | Six languages, and cloning your own voice |
 | loudkit | CPU and Metal, ~3x realtime on a Mac (CPU alone, as on Linux, ~0.3x), a 1.3 GB download | Nine languages with every word timed |
-| Piper, BgTTS-38M | CPU | Bulgarian |
+| Piper | CPU | Bulgarian and Polish with speed control and word timing |
+| BgTTS-38M | CPU | Bulgarian |
 | macOS voices | CPU, ~25x realtime | Fast drafts, many languages, Mac only |
 | Cartesia, ElevenLabs | Their servers, billed per character | A slow machine, or a language no local engine reads |
 
@@ -302,7 +303,7 @@ Jobs run through [Graphile Worker](https://github.com/graphile/worker) in seven 
 <details>
 <summary><b>TTS engines and sync maps</b></summary>
 
-**Local, GPU-accelerated via MPS/Metal:** [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) (English, French, Spanish, Italian, Brazilian Portuguese, Hindi, Mandarin), and Meta MMS Bulgarian. **Local, CPU:** BgTTS-38M V2 and Piper for Bulgarian, Pocket TTS.
+**Local, GPU-accelerated via MPS/Metal:** [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) (English, French, Spanish, Italian, Brazilian Portuguese, Hindi, Mandarin), and Meta MMS Bulgarian. **Local, CPU:** BgTTS-38M V2 for Bulgarian, Piper for Bulgarian and Polish, Pocket TTS.
 
 **Local, CPU:** [Pocket TTS](https://github.com/kyutai-labs/pocket-tts) from Kyutai (100M params, ~12x realtime, 26 built-in voices, optional voice cloning from a ~20s sample), and every installed macOS system voice (via `say`, free and ~25x realtime).
 
@@ -353,7 +354,7 @@ data/previews/                    Voice preview M4As
 - Python dependencies are a **uv project**: `pyproject.toml` + `uv.lock` at the repo root, installed with `uv sync --frozen` (setup fetches `uv` into `.uv/` if it is missing). 166 packages resolve in under two seconds and install in about thirteen. The one `[tool.uv] override-dependencies` entry is Pillow, which marker and surya still cap below what closes its advisories.
 - **Pocket TTS** runs in its own Python env (`.venv-pocket`) because it needs numpy 2.x while the marker/kokoro stack is pinned to 1.26. `pnpm run setup` builds both. It is CPU-only by design — it leaves the GPU free for Kokoro and search — and has no speed parameter, so the UI disables the slider.
 - Piper, BgTTS-38M and loudkit run in envs of their own too (`.venv-piper`, `.venv-bgtts`, `.venv-loudkit`): Piper needs onnxruntime and numpy 2, BgTTS's codec needs a torchaudio older than the main env's torch, loudkit caps numpy below 2.4. The Mac app and the Docker image install Piper themselves; BgTTS and loudkit are built from the voice picker's *Download and set up* card, on a Mac or a source checkout (not in Docker).
-- The Bulgarian-capable narrators are BgTTS-38M V2 (three voices), Piper `Dimitar`, `MMS Bulgarian (Meta)`, the macOS `Daria` system voice, and the Bulgarian voices from Cartesia and ElevenLabs. The Polish-capable local narrators are Piper `Gosia`/`Darkman` and loudkit's two. The local model narrators run at fixed speed (UI disables the slider) except Piper; macOS and the cloud engines support the speed control.
+- The Bulgarian-capable narrators are BgTTS-38M V2 (three voices), Piper `Dimitar`, `MMS Bulgarian (Meta)`, the macOS `Daria` system voice, and the Bulgarian voices from Cartesia and ElevenLabs. For Polish, open the voice picker, choose **Polish** and download **Gosia (Piper)** or **Darkman (Piper)**. Setup downloads only Dimitar for Piper. Each Polish voice works offline after its own download. Both Piper and loudkit support adjustable speed.
 - Best Kokoro voices: `af_heart` (A tier), `af_bella` (A- tier), `bf_emma` (B- tier).
 
 **Voice licensing.** `facebook/mms-tts-bul` is licensed `CC-BY-NC-4.0`. Pocket TTS built-in voices are embeddings of real recordings under mixed licenses: most are CC0 or CC BY 4.0, but `cosette` and `jean` are **CC BY-NC 4.0 (non-commercial only)** and `estelle`'s provenance is unverified. Each voice shows its license in the picker. This is irrelevant while Libratory is noncommercial (see [LICENSE.md](LICENSE.md)) — it matters if you ever sell audio made with it. Details in [docs/tts-licensing.md](docs/tts-licensing.md).

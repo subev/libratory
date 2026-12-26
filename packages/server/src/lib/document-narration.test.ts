@@ -19,6 +19,7 @@ describe("voiceLabel", () => {
   it("names catalog voices by their label and runtime voices from the id", () => {
     expect(voiceLabel("kokoro:af_heart")).toBe("Heart");
     expect(voiceLabel("bg-piper:dimitar")).toBe("Dimitar (Piper)");
+    expect(voiceLabel("pl-piper:gosia")).toBe("Gosia (Piper)");
     expect(voiceLabel("pocket:alba")).toBe("Alba");
     expect(voiceLabel("pocket:it:giovanni")).toBe("Giovanni");
     expect(voiceLabel("pocket:custom:3f2a")).toBe("Cloned voice");

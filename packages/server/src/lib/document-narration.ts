@@ -5,7 +5,7 @@ import { cuesFromSyncMap } from "./cues.ts";
 import type { CueGranularity } from "./reader-format.ts";
 import { readSyncMap } from "./sync-map.ts";
 import { POCKET_VOICES } from "./pocket.ts";
-import { kokoroVoiceGroups, narratorVoices, normalizeVoiceId } from "./voice-catalog.ts";
+import { kokoroVoiceGroups, narratorVoices, normalizeVoiceId, polishNarratorVoices } from "./voice-catalog.ts";
 
 // What a shelf row says about a file's narration — the level the reader can light, the running
 // time, the voices — computed once when the export is written and kept on the documents row,
@@ -27,7 +27,7 @@ export function voiceLabel(voiceId: string | null | undefined): string | null {
     const found = group.voices.find((v) => v.id === id);
     if (found) return found.label;
   }
-  const narrator = narratorVoices.find((v) => v.id === id);
+  const narrator = narratorVoices.find((v) => v.id === id) ?? polishNarratorVoices.find((v) => v.id === id);
   if (narrator) return narrator.label;
   const [engine, ...rest] = id.split(":");
   const tail = rest[rest.length - 1] ?? "";

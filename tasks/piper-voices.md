@@ -171,8 +171,9 @@ unbuilt. Two findings change the gotchas list:
 
 ### 2026-12-23: Polish voices, as `pl-piper:gosia`/`pl-piper:darkman`
 
-The same `.venv-piper` and script now carry `pl_PL-gosia-medium` and `pl_PL-darkman-medium` (CC0,
-same NabuCasa dataset as `dimitar`), chosen per voice between `bg_speech` and the new
-`scripts/pl_speech.py`. The ids keep the `pl-` prefix to stay clear of loudkit's same-named
-gosia/darkman. The general engine above is still unbuilt; when it lands, both prefixes fold into
-`piper:<key>`.
+The picker downloads the retrained `pl_PL-gosia-medium` and `pl_PL-darkman-medium` individually
+through `models.downloadPiperVoice`. Each adds about 63 MB under `DATA_DIR/piper-voices`. Setup
+still caches only Dimitar at its existing revision. The shared Piper script uses `pl_speech` for
+Polish and `bg_speech` for Bulgarian. The ids keep the `pl-` prefix to stay clear of loudkit's
+same-named voices. The general engine above is still unbuilt. Preserve both prefixes as aliases
+if the catalog moves to `piper:<key>`.

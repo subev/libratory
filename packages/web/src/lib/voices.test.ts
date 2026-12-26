@@ -6,6 +6,23 @@ describe("voiceMissingEngine", () => {
   const bgtts = staticVoices.find((v) => v.id === "bg-bgtts:female") as Voice;
   const source = (installed: Record<string, boolean>) => ({ installed, runtime: "source" as const });
 
+  it("only enables a Polish Piper voice once its own download is ready", () => {
+    const gosia = staticVoices.find((v) => v.id === "pl-piper:gosia");
+    const darkman = staticVoices.find((v) => v.id === "pl-piper:darkman");
+    if (!gosia || !darkman) throw new Error("Missing Polish voices");
+    const engines = {
+      ...source({ piper: true }),
+      piperVoices: [
+        { id: gosia.id, installed: true, downloading: false, error: null },
+        { id: darkman.id, installed: false, downloading: false, error: null },
+      ],
+    };
+    expect(voiceMissingEngine(gosia, undefined)).toBeTruthy();
+    expect(voiceMissingEngine(gosia, engines)).toBeNull();
+    expect(voiceMissingEngine(darkman, engines)).toMatch(/download/i);
+    expect(voiceMissingEngine(gosia, { ...engines, installed: { piper: false } })).toMatch(/setup/);
+  });
+
   it("names the setup step for an engine whose env is absent, and nothing while unknown", () => {
     expect(voiceMissingEngine(bgtts, source({ piper: true, bgtts: false }))).toMatch(/setup --bgtts/);
     expect(voiceMissingEngine(bgtts, source({ piper: true, bgtts: true }))).toBeNull();

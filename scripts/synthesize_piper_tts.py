@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Piper (piper-tts, GPL-3.0, run as a subprocess) with the Bulgarian `dimitar` and Polish
-`gosia`/`darkman` voices (all CC0).
+`gosia`/`darkman` voices.
 
 Runs in its own venv (.venv-piper): onnxruntime and numpy 2 must not touch the main env's pins.
 ONNX on the CPU, ~20x realtime, and the one local Bulgarian engine with working speed control
@@ -18,9 +18,6 @@ import os
 import sys
 from pathlib import Path
 
-import numpy as np
-import soundfile as sf
-
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from bg_speech import speakable as speakable_bg  # noqa: E402
 from pl_speech import speakable as speakable_pl  # noqa: E402
@@ -28,7 +25,8 @@ from phoneme_words import chunk_words  # noqa: E402
 from chunk_io import load_existing_chunk, read_chunks, write_chunk_manifest, write_chunk_words  # noqa: E402
 
 VOICE_REPO = "rhasspy/piper-voices"
-VOICE_REVISION = "6249c8a9178e606f0de19227d5426e5dfaf9fc9e"
+DIMITAR_REVISION = "6249c8a9178e606f0de19227d5426e5dfaf9fc9e"
+POLISH_REVISION = "6992629d6fdfcf57cbf19cae34e747a532a390f6"
 # The stem's first segment is the language: the normalizer is chosen from it
 VOICES = {
     "dimitar": "bg/bg_BG/dimitar/medium/bg_BG-dimitar-medium",
@@ -57,54 +55,62 @@ def espeak_data_dir() -> Path:
     return link
 
 
-def voice_files(voice: str, local_only: bool) -> Path:
+def voice_files(voice: str, local_only: bool, models_dir: str | None) -> Path:
     from huggingface_hub import hf_hub_download
     stem = VOICES[voice]
-    hf_hub_download(VOICE_REPO, f"{stem}.onnx.json", revision=VOICE_REVISION, local_files_only=local_only)
-    return Path(hf_hub_download(VOICE_REPO, f"{stem}.onnx", revision=VOICE_REVISION, local_files_only=local_only))
-
-
-
-
-
-
-
-
+    if voice == "dimitar":
+        # Keep the existing HF cache intact across desktop upgrades.
+        revision = DIMITAR_REVISION
+        models_dir = None
+    else:
+        if not models_dir:
+            raise ValueError("A models directory is required for a Polish voice")
+        if local_only:
+            model = Path(models_dir) / f"{stem}.onnx"
+            if not (model.is_file() and Path(f"{model}.json").is_file()):
+                raise FileNotFoundError(model)
+            return model
+        revision = POLISH_REVISION
+    for ext in (".onnx.json", ".onnx"):
+        filename = hf_hub_download(VOICE_REPO, stem + ext, revision=revision,
+                                   local_files_only=local_only, local_dir=models_dir)
+    return Path(filename)
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Synthesize Bulgarian or Polish text to WAV using Piper")
     parser.add_argument("--input")
     parser.add_argument("--output")
-    parser.add_argument("--voice")
+    parser.add_argument("--voice", choices=VOICES)
+    parser.add_argument("--models-dir")
     parser.add_argument("--speed", type=float, default=1.0)
     parser.add_argument("--chunks-dir", default=None)
-    parser.add_argument("--cache-only", action="store_true", help="Download every catalog voice, then exit")
+    parser.add_argument("--cache-only", action="store_true", help="Download one voice (default: dimitar), then exit")
     args = parser.parse_args()
 
     if args.cache_only:
         # The cache first: run at every container start, it must stay quiet and offline once warm
-        for voice in VOICES:
-            try:
-                voice_files(voice, local_only=True)
-            except Exception:
-                voice_files(voice, local_only=False)
+        voice = args.voice or "dimitar"
+        try:
+            voice_files(voice, local_only=True, models_dir=args.models_dir)
+        except FileNotFoundError:
+            voice_files(voice, local_only=False, models_dir=args.models_dir)
         print(json.dumps({"type": "cached"}), flush=True)
         return
     if not (args.input and args.output and args.voice):
         parser.error("--input, --output and --voice are required")
-    if args.voice not in VOICES:
-        raise RuntimeError(f"Unsupported Piper voice: {args.voice}")
     if not 0.25 <= args.speed <= 4:
         raise RuntimeError(f"Speed out of range: {args.speed}")
 
+    import numpy as np
+    import soundfile as sf
     from piper import PiperVoice, SynthesisConfig
 
-    local_only = os.environ.get("HF_HUB_OFFLINE") == "1"
     try:
-        model_path = voice_files(args.voice, local_only)
+        model_path = voice_files(args.voice, local_only=True, models_dir=args.models_dir)
     except Exception as exc:
-        raise RuntimeError(f"The Piper voice {args.voice} is not downloaded — run `pnpm run setup`") from exc
+        hint = "run `pnpm run setup`" if args.voice == "dimitar" else "download it in the voice picker"
+        raise RuntimeError(f"The Piper voice {args.voice} is not downloaded — {hint}") from exc
     # Patches the graph in memory to return per-phoneme sample counts; without the onnx package it
     # loads unpatched and every chunk simply has no word timings
     voice = PiperVoice.load(str(model_path), include_alignments=True, espeak_data_dir=espeak_data_dir())

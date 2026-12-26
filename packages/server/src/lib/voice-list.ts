@@ -20,6 +20,7 @@ import { listCartesiaVoices } from "./cartesia.ts";
 import { listElevenLabsVoices } from "./elevenlabs.ts";
 import { listCustomPocketVoices } from "./pocket-voices.ts";
 import { POCKET_VOICES } from "./pocket.ts";
+import { piperVoiceInstalled } from "./piper-voices.ts";
 import { installedLocalEngines } from "./tts.ts";
 import { listPocketLanguages } from "./pocket-languages.ts";
 
@@ -77,7 +78,7 @@ export async function listAllVoices(filter: { language?: string; engine?: VoiceE
   const voices = [
     ...kokoroVoiceGroups.flatMap((g) => g.voices).map(tagged("kokoro")),
     ...narratorVoices.map(tagged("narrators")),
-    ...polishNarratorVoices.map(tagged("narrators")),
+    ...polishNarratorVoices.filter((v) => piperVoiceInstalled(v.id)).map(tagged("narrators")),
     ...loudkitVoices.map(tagged("loudkit")),
     ...pocketLanguages
       .filter((l) => l.installed)

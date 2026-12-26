@@ -14,7 +14,8 @@ import { cartesiaSynthesize, CartesiaAbortedError, findCartesiaVoice } from "./c
 import { elevenlabsSynthesize, ElevenLabsAbortedError, findElevenLabsVoice } from "./elevenlabs.ts";
 import { POCKET_SCRIPT, parsePocketVoice, pocketLanguageArgs, pocketPython, resolvePocketVoiceArg } from "./pocket.ts";
 import { scriptPath } from "./paths.ts";
-import { ENGINE_PREFIXES, loudkitVoiceLanguage, type LocalEngine } from "./voice-catalog.ts";
+import { piperModelsDir } from "./piper-voices.ts";
+import { ENGINE_PREFIXES, languageOfStaticVoice, loudkitVoiceLanguage, polishNarratorVoices, type LocalEngine } from "./voice-catalog.ts";
 
 const CONDA_BIN = env.CONDA_ENV_PATH;
 const BG_MMS_SCRIPT = scriptPath("synthesize_mms_tts.py");
@@ -122,11 +123,7 @@ function firstSentence(text: string): string {
 }
 const BG_MMS_VOICES = new Set(["bul"]);
 const BG_BGTTS_VOICES = new Set(["female", "male", "male2"]);
-// Piper serves several languages; the id prefix carries the language and the voice allow-list
-const PIPER_LANGUAGES: [prefix: string, language: string, voices: Set<string>][] = [
-  ["bg-piper:", "bg", new Set(["dimitar"])],
-  ["pl-piper:", "pl", new Set(["gosia", "darkman"])],
-];
+const PIPER_VOICES = new Set(["bg-piper:dimitar", ...polishNarratorVoices.map((v) => v.id)]);
 // Installed system voices are discovered at synthesis time; ids only need to be safe slugs
 const SAY_VOICE_PATTERN = /^[a-z0-9][a-z0-9-]*$/;
 // Cartesia voice ids are UUIDs from the live library
@@ -179,14 +176,8 @@ export function parseTtsVoice(rawVoice: string): ParsedTtsVoice {
     return { engine: "bg-bgtts", voice, raw: rawVoice };
   }
 
-  const piper = PIPER_LANGUAGES.find(([prefix]) => rawVoice.startsWith(prefix));
-  if (piper) {
-    const [prefix, , voices] = piper;
-    const voice = rawVoice.slice(prefix.length);
-    if (!voices.has(voice)) {
-      throw new Error(`Unsupported voice ID: ${rawVoice}`);
-    }
-    return { engine: "piper", voice, raw: rawVoice };
+  if (PIPER_VOICES.has(rawVoice)) {
+    return { engine: "piper", voice: rawVoice.slice(rawVoice.indexOf(":") + 1), raw: rawVoice };
   }
 
   if (rawVoice.startsWith("say:")) {
@@ -269,7 +260,7 @@ export async function getPreviewTextForVoice(voice: string, language: string | n
     return firstSentence(previewTextFor(elevenVoice?.language.split(/[_-]/)[0]?.toLowerCase() ?? "en"));
   }
   if (resolved.engine === "piper") {
-    return previewTextFor(PIPER_LANGUAGES.find(([prefix]) => resolved.raw.startsWith(prefix))?.[1] ?? "bg");
+    return previewTextFor(languageOfStaticVoice(resolved.raw));
   }
   return BULGARIAN_PREVIEW_TEXT;
 }
@@ -430,7 +421,7 @@ export async function synthesize({ inputText, outputPath, voice, speed, chunkPre
       outputPath,
       voice: resolved.voice,
       speed,
-      extraArgs: ["--speed", String(speed)],
+      extraArgs: ["--speed", String(speed), "--models-dir", piperModelsDir()],
       speedLabel: `speed ${speed}x`,
       chunkPreviewDir,
       chunkPreviewUrlBase,

@@ -150,12 +150,14 @@ export const narratorVoices: Voice[] = [
   { id: "bg-bgtts:male2", label: "BgTTS-38M male 2", gender: "M", grade: "38M", supportsSpeed: false, note: "BgTTS-38M V2, CPU", requiresEngine: "bgtts" },
 ];
 
-// Polish on the same Piper engine as bg-piper:dimitar (rhasspy/piper-voices, CC0); the pl- prefix
+// Polish on the same Piper engine as bg-piper:dimitar (rhasspy/piper-voices); the pl- prefix
 // carries the language and keeps the ids clear of loudkit's same-named gosia/darkman.
-export const polishNarratorVoices: Voice[] = [
+export const polishNarratorVoices = [
   { id: "pl-piper:gosia", label: "Gosia (Piper)", gender: "F", grade: "VITS", supportsSpeed: true, note: "Piper, CPU", language: "pl", requiresEngine: "piper" },
   { id: "pl-piper:darkman", label: "Darkman (Piper)", gender: "M", grade: "VITS", supportsSpeed: true, note: "Piper, CPU", language: "pl", requiresEngine: "piper" },
-];
+] as const satisfies Voice[];
+
+export type PolishPiperId = (typeof polishNarratorVoices)[number]["id"];
 
 // loudkit's CC0 voices (its docs/voices/roster/provenance.json), each in the one language it reads.
 // carmen, colette, dante, henri and ines are left out: CC-BY readers from LibriVox-derived corpora

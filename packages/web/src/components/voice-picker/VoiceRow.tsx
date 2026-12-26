@@ -5,6 +5,7 @@ import {
   voiceHasWordTiming,
   voiceIsForeignIn,
   voiceMissingEngine,
+  type PolishPiperId,
   type Voice,
 } from "../../lib/voices.ts";
 import { Button } from "../Button.tsx";
@@ -36,6 +37,7 @@ export const VoiceRow = memo(function VoiceRow({ voice, language, action }: { vo
 
   const { data: engines } = trpc.models.engines.useQuery(undefined, { staleTime: 30_000, enabled: voice.requiresEngine !== undefined });
   const missingEngine = voiceMissingEngine(voice, engines);
+  const model = engines?.installed.piper ? engines.piperVoices?.find((v) => v.id === voice.id) : undefined;
   const unavailable = missingEngine !== null;
   // Timed in the language of the list it sits in, as the picker's Word timing filter judges it
   const description = describe(voice, foreignIn, language ?? voice.language);
@@ -84,15 +86,18 @@ export const VoiceRow = memo(function VoiceRow({ voice, language, action }: { vo
         <div className="text-sm text-(--text-primary) truncate" title={voice.label}>{voice.label}</div>
         <div
           title={status ?? description}
-          className={`text-xs truncate ${hasFailed ? "text-(--danger-text)" : isPending ? "text-(--accent-text)" : "text-(--text-faint)"}`}
+          className={`text-xs truncate ${hasFailed || model?.error ? "text-(--danger-text)" : isPending ? "text-(--accent-text)" : "text-(--text-faint)"}`}
         >
-          {status ?? description}
+          {model && !model.installed && !model.error && !model.downloading ? description : status ?? description}
         </div>
       </button>
 
       <span className="text-xs font-medium text-(--text-muted) tabular-nums shrink-0">{voice.grade}</span>
 
       {action}
+      {model && !model.installed && (
+        <PiperDownload id={model.id} label={voice.label} downloading={model.downloading} retry={!!model.error} />
+      )}
 
       {isSelected && (
         <IconCheck className="h-4 w-4 text-(--accent-text) shrink-0" />
@@ -100,3 +105,30 @@ export const VoiceRow = memo(function VoiceRow({ voice, language, action }: { vo
     </div>
   );
 });
+
+function PiperDownload({ id, label, downloading, retry }: {
+  id: PolishPiperId;
+  label: string;
+  downloading: boolean;
+  retry: boolean;
+}) {
+  const utils = trpc.useUtils();
+  const download = trpc.models.downloadPiperVoice.useMutation({
+    onSettled: () => void utils.models.engines.invalidate(),
+  });
+  const busy = downloading || download.isPending;
+  return (
+    <Button
+      variant="primary"
+      soft
+      size="sm"
+      disabled={busy}
+      aria-label={`${retry || download.isError ? "Retry downloading" : "Download"} ${label} (63 MB)`}
+      title={download.error?.message}
+      onClick={() => download.mutate({ id })}
+      data-testid={`voice-download-${id}`}
+    >
+      {busy ? "Downloading…" : retry || download.isError ? "Retry (63 MB)" : "Download (63 MB)"}
+    </Button>
+  );
+}

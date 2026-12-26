@@ -19,6 +19,7 @@ _SENTENTIAL = {
     "pt.": "pod tytułem",
     "zob.": "zobacz",
     "r.": "roku",
+    "proc.": "procent",
 }
 
 # Prefix abbreviations stand before a noun ("ul. Marszałkowska", "prof. Nowak"), so a dot after
@@ -35,7 +36,6 @@ _PREFIX = {
     "ok.": "około",
     "tys.": "tysięcy",
     "mln": "milion",
-    "proc.": "procent",
     "wg": "według",
     "pw.": "pod wezwaniem",
     "ur.": "urodzony",
@@ -48,34 +48,42 @@ def _paucal(n: int, one: str, few: str, many: str) -> str:
     if 11 <= n % 100 <= 14:
         return many
     last = n % 10
-    if last == 1:
+    if n == 1:
         return one
     if 2 <= last <= 4:
         return few
     return many
 
 
-_MONEY = re.compile(r"(\d+)(?:,(\d{1,2}))?\s*(zł|PLN)(?![\w])", re.IGNORECASE)
+_MONEY = re.compile(
+    r"(\d{1,3}(?:[ \u00a0\u202f]\d{3})+|\d+)(?:,(\d{1,2}))?\s*(?:(tys\.|mln)\s*)?(?:zł|PLN)\b",
+    re.IGNORECASE,
+)
 _PERCENT = re.compile(r"(?<=\d)\s*%(?![\w])")
 
 
 def _money(m: re.Match) -> str:
-    zloty = _paucal(int(m.group(1)), "złoty", "złote", "złotych")
-    grosze = m.group(2)
+    amount = int("".join(m.group(1).split()))
+    grosze = int((m.group(2) or "").ljust(2, "0"))
+    if m.group(3):
+        scale = 1000 if m.group(3).lower() == "tys." else 1_000_000
+        amount = amount * scale + grosze * (scale // 100)
+        grosze = 0
+    zloty = _paucal(amount, "złoty", "złote", "złotych")
     if not grosze:
-        return f"{m.group(1)} {zloty}"
-    groszy = _paucal(int(grosze), "grosz", "grosze", "groszy")
-    return f"{m.group(1)} {zloty} {int(grosze)} {groszy}"
+        return f"{amount} {zloty}"
+    groszy = _paucal(grosze, "grosz", "grosze", "groszy")
+    return f"{amount} {zloty} {grosze} {groszy}"
 
 
 def speakable(text: str) -> str:
+    text = _MONEY.sub(_money, text)
     for abbrev, spoken in sorted(_SENTENTIAL.items(), key=lambda kv: -len(kv[0])):
         pattern = re.compile(r"(?<![\w])" + re.escape(abbrev) + r"(?![\w])", re.IGNORECASE)
         text = pattern.sub(lambda m, s=spoken: s + ("." if _ends_sentence(m) else ""), text)
     for abbrev, spoken in sorted(_PREFIX.items(), key=lambda kv: -len(kv[0])):
         pattern = re.compile(r"(?<![\w])" + re.escape(abbrev) + r"(?![\w])", re.IGNORECASE)
         text = pattern.sub(spoken, text)
-    text = _MONEY.sub(_money, text)
     return _PERCENT.sub(" procent", text)
 
 
