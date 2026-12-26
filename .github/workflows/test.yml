@@ -73,11 +73,17 @@ jobs:
       # Server tsc is noEmit type-checking; the web build type-checks and bundles.
       - run: pnpm -r build
 
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: "0.12.5"
+          python-version: "3.12"
+          enable-cache: false
       - name: Python test dependencies
+        env:
+          UV_PROJECT_ENVIRONMENT: ${{ runner.temp }}/pdf-tests
         run: |
-          python3 -m venv "$RUNNER_TEMP/pdf-tests"
-          "$RUNNER_TEMP/pdf-tests/bin/pip" install pypdf==6.17.0 pypdfium2==4.30.0 pillow==12.3.0 numpy==1.26.4
-          echo "CONDA_ENV_PATH=$RUNNER_TEMP/pdf-tests/bin" >> "$GITHUB_ENV"
+          uv sync --locked --only-group pdf-tests --no-build
+          echo "CONDA_ENV_PATH=$UV_PROJECT_ENVIRONMENT/bin" >> "$GITHUB_ENV"
 
       # All three packages: the server suite clones its template database per file, web and
       # desktop are plain vitest. No model ever runs — the Python the suite spawns is the Surya stub
@@ -85,6 +91,8 @@ jobs:
       # and a runner has no .env to read it from.
       - run: pnpm test
         env:
+          # Several Vitest workers can OCR pages at once on a shared runner.
+          OMP_THREAD_LIMIT: "1"
           DATABASE_URL: postgres://libratory:libratory@localhost:5433/libratory
       - run: node --test scripts/cask.test.mjs scripts/review.test.mjs
 

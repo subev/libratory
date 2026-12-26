@@ -17,7 +17,7 @@ dependencies = [
   "regex==2024.11.6",
   "FlagEmbedding==1.4.0",
   "huggingface_hub==0.36.2",
-  "pypdf==6.21.4",
+  "pypdf==7.4.2",
   # scipy 1.18 requires numpy>=2 at runtime while declaring a looser bound, so a resolver picks it
   # happily and then transformers' model registry comes up half empty. 1.17 is the last numpy-1 one.
   "scipy==1.17.0",
@@ -30,6 +30,9 @@ dependencies = [
   "cn2an==0.5.24", "jieba==0.42.1", "ordered-set==4.1.0", "proces==0.1.7", "pypinyin==0.55.0",
 ]
 
+[dependency-groups]
+pdf-tests = ["pypdf", "pypdfium2", "pillow", "numpy"]
+
 [tool.uv.sources]
 en-core-web-sm = { url = "https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl" }
 # PyPI's Linux torch is the CUDA build — a 532 MB wheel towing ~3 GB of nvidia-* packages that a
@@ -41,7 +44,7 @@ torch = [
 
 [tool.uv]
 override-dependencies = [
-  # Marker/Surya still cap Pillow at <11, including their latest releases. The image operations
+  # The pinned Marker/Surya releases cap Pillow at <11. The image operations
   # used here are compatible with 13 (none of its removed APIs are called); 13.0 closes the October
   # 2026 parser and memory-safety advisories, which have no 12.x fix.
   "pillow==13.0.0",

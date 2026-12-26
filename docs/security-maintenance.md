@@ -107,6 +107,29 @@ runs on the new pins: Surya OCR of the scanned fixture page, plus a sentence eac
 Pocket TTS, Piper and BgTTS-38M. Marker extraction and the Docker image build were not exercised
 locally.
 
+## December 26 refresh
+
+The checkout's JavaScript audit went from 62 findings to zero with all four advisory ignores
+removed. Puppeteer Core 25.19 brings in Chromium BiDi 157 and Zod 4. Keep parse5 6 for
+`hast-util-raw`, which imports its internal parser. Only the 7.x consumers move to 8.1.1.
+The checkout and the desktop renderer both exported a Polish PDF with the cached browser.
+
+The Python audit went from 50 records to 15 across nine CVEs after updating filelock,
+Soup Sieve and pypdf. All four separate speech environments now use filelock 4.7.0.
+Pocket and loudkit passed their separate audits. The [remaining exceptions](../tasks/security-ml-upgrades.md)
+expire on **2027-01-25**. The Security job summary lists each ID, version, reason and deadline.
+
+The Linux PDF tests now use Python 3.12 and the four packages in the locked `pdf-tests` group.
+The runner's Python 3.14 was compiling NumPy 1.26.4 from source. Use a disposable environment
+to reproduce the small install because syncing only this group would prune a working ML environment.
+
+```sh
+UV_PROJECT_ENVIRONMENT="$(mktemp -d)/pdf-tests" .uv/uv sync --locked --only-group pdf-tests --no-build
+```
+
+Local checks covered the full unit and integration suite, both PDF renderer installs, Surya OCR
+on the scanned fixture and offline speech from Kokoro, Piper, Pocket, loudkit and BgTTS.
+
 ## Keeping bot PRs manageable
 
 Routine JavaScript updates run monthly in two groups (minor/patch and major), with at most two
@@ -130,6 +153,7 @@ pnpm audit
 node scripts/check-python-audit.mjs /tmp/python-audit.json
 node --test scripts/check-python-audit.test.mjs
 .uv/uv tool run pip-audit==2.10.1 --no-deps --disable-pip -r scripts/requirements-pocket.txt
+.uv/uv tool run pip-audit==2.10.1 --no-deps --disable-pip -r scripts/requirements-loudkit.txt
 ```
 
 `uv audit` examines the lockfile without installing the ML stack. The pinned uv version is

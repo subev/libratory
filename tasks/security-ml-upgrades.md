@@ -1,15 +1,23 @@
 # Finish ML security upgrades
 
-The September 2026 security pass patched Pillow (12.3), PyTorch (2.13), and setuptools (84).
-The nine remaining OSV records are in Transformers 4.57.6 and Accelerate 1.14.0; three are
-duplicate PYSEC/GHSA records. They remain visible in every audit. Exact-version exceptions in
-`scripts/python-audit-exceptions.json` expire on 2026-10-08 and fail CI after that date.
+Reviewed 2026-12-26. The 15 remaining records cover nine CVEs because six have both a GHSA
+and a PYSEC entry. The CI summary lists all of them. The exact-version exceptions in
+`scripts/python-audit-exceptions.json` expire on **2027-01-25**. Check upstream before then,
+drop exceptions as fixes land and run the offline checks in `docs/security-maintenance.md`.
+
+## Pillow
+
+[GHSA-rr9w-vmjp-9cg9](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9) has no listed fix for
+13.0.0. The image and OCR paths do not use ImageMath arithmetic. Recheck the next Pillow release
+and exercise the searchable PDF and image-copy tests before changing the override.
 
 ## Transformers
 
 Marker 1.10.2 requires Transformers <5. Upgrading Transformers alone previously broke extraction.
-PyPI now lists Marker 2.0.0 + Surya 0.22.1 with Transformers >=5.12.1, but this also changes
-pdftext/pypdfium2, the Surya APIs/checkpoints, and huggingface-hub to >=1.5. Treat this as an
+Evaluate Marker 2 and Surya 0.24 with Transformers 5.25.0 or later. That floor covers
+[GHSA-p9cj-vqc4-6qf6](https://github.com/advisories/GHSA-p9cj-vqc4-6qf6), which affects the
+Transformers Serve API that Libratory does not run. Recheck the other records independently.
+The migration changes pdftext/pypdfium2, the Surya APIs/checkpoints and huggingface-hub. Treat this as an
 extraction-runtime migration, with real PDF layout, OCR, Kokoro, BGE-M3 and both MLX narrator
 checks against cached models. Do not silently replace models or download them during inference.
 
@@ -29,8 +37,9 @@ reads `weight_map` exactly as 1.14.0 does, with no path validation added. The ad
 at `<= 1.14.0`, so the audit would stop flagging a bump to 1.15.0, but that would hide the record,
 not fix it.
 
-Checked again 2026-11-03: still no fix. A Dependabot security PR proposed 1.15.0; the lock stays on
-1.14.0 for the reason above, and every exception now expires 2026-12-05.
+Checked again 2026-12-26. The [advisory](https://github.com/advisories/GHSA-4j2p-28q2-5m79)
+lists no patched version. The 1.16.0 release notes do not confirm a fix. Keep 1.14.0 pending
+confirmation and test cached BGE-M3 and narration checkpoints before updating.
 
 Keep raw reports available; do not dismiss these GitHub alerts as fixed or turn off scanning.
 
