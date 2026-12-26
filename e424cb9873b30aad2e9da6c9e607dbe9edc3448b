@@ -1,0 +1,4 @@
+Reviewed: high
+Outcome: Reviewed all 22 files in 2b170bfa..e424cb98 (PR #54 and follow-up). Fixed automatic downloads, missing models after upgrade, Polish currency, export labels and licence wording. Lint, typecheck and all 1462 tests passed. Verified picker retry in Chromium with mocked downloads, real independent downloads and offline synthesis with ordered word timings on both voices at 1x and 1.25x, plus Dimitar. No outstanding blockers. Native pronunciation review and packaged desktop testing remain open.
+By: Petur Subev
+At: 2026-12-26T14:30:55.765Z
