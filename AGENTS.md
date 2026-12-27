@@ -979,8 +979,9 @@ The UI has a LogViewer component that polls `books.logs` every second during pro
 
 ## Reviews gate every release
 
-Every push to main whose tests pass is released to everyone automatically
-(`.github/workflows/deploy.yml`), so **nothing reaches main unreviewed**. The review is local, not
+Tested changes on main ship automatically unless only documentation, screenshots or the deploy
+workflow changed since the last release (`.github/workflows/deploy.yml`). The review gate still
+applies to every push to main, so **nothing reaches main unreviewed**. The review is local, not
 on GitHub: no PR is needed, and nobody waits on CI before pushing. Work on a branch, run
 `/code-review` locally, fix or decline each finding and report them, then **whoever did the review**
 records it on the reviewed tip with `pnpm review:stamp --level <level> --summary "<outcome>"` (a git

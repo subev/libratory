@@ -1,5 +1,4 @@
-# Continuous deployment: every push to main whose Test run passes, and whose commits were all
-# reviewed locally (scripts/review.mjs), is released to everyone — tagged, built, signed,
+# Continuous deployment: tested, reviewed changes to the product on main are tagged, built, signed,
 # notarised, published, the Docker image pushed and the Homebrew tap bumped. Nothing waits for a
 # person; problems are fixed forward with the next merge. The other brake is ship.mjs
 # --unattended, which refuses a build that was not notarised rather than publishing it with a
@@ -62,18 +61,40 @@ jobs:
       # The backstop for the local pre-push hook, which --no-verify skips and a merge made on GitHub
       # never runs: every commit since the last release must be covered by a recorded review
       # (scripts/review.mjs). No model runs here — a note on the reviewed commit is the evidence.
-      - name: Was every commit reviewed?
+      - name: Check reviews and look for changes to release
+        id: release
         if: steps.check.outputs.go == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          # A failed build can leave an unpublished tag behind.
+          tag=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)
+          if [[ ! "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::The latest release is not a Libratory version. Check the release marked latest."
+            exit 1
+          fi
+          base=$(git rev-parse --verify "refs/tags/${tag}^{commit}")
+          git merge-base --is-ancestor "$base" HEAD
           git fetch --quiet origin refs/notes/review:refs/notes/review || echo "No review notes on the remote yet."
-          node scripts/review.mjs check "$(git describe --tags --abbrev=0 --match 'v*' HEAD)" HEAD || {
+          node scripts/review.mjs check "$base" HEAD || {
             echo "::error::Not released: commits on main are not covered by a review. Review them locally, stamp, push the notes (any git push does), then re-run this workflow."
             exit 1
           }
 
+          # A docs push can supersede a pending code build. Check the whole unreleased range.
+          if git diff --quiet "$base" HEAD -- . \
+            ':(exclude)README.md' ':(exclude)AGENTS.md' ':(exclude)packages/desktop/README.md' \
+            ':(exclude,glob)docs/**/*.md' ':(exclude)docs/images/' ':(exclude).github/workflows/deploy.yml'; then
+            echo "Only documentation or deployment instructions changed since $tag. Skipping release."
+          else
+            result=$?
+            if [ "$result" -ne 1 ]; then exit "$result"; fi
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Tag
         id: tag
-        if: steps.check.outputs.go == 'true'
+        if: steps.release.outputs.publish == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -81,7 +102,7 @@ jobs:
           echo "tag=$(git describe --exact-match --tags --match 'v*' HEAD)" >> "$GITHUB_OUTPUT"
 
       - name: Build the app and the image
-        if: steps.check.outputs.go == 'true'
+        if: steps.release.outputs.publish == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ steps.tag.outputs.tag }}
@@ -101,7 +122,7 @@ jobs:
           echo "Release run $id for $TAG passed."
 
       - name: Publish
-        if: steps.check.outputs.go == 'true'
+        if: steps.release.outputs.publish == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAP_TOKEN: ${{ secrets.TAP_TOKEN }}

@@ -2,29 +2,53 @@
 
 <p align="center">
   <b>Your free book and audiobook laboratory.</b><br>
-  Turn the PDFs you already own into chapter-marked audiobooks — on your own machine, offline-first.
+  Make an audiobook on your computer, or have your iPhone read a PDF or EPUB aloud.<br>
+  Either way, you can listen offline and follow along on the page.
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/macOS%20%7C%20Linux%20%7C%20Docker-111827?style=for-the-badge" alt="macOS Linux Docker" />
-  <img src="https://img.shields.io/badge/license-PolyForm%20Noncommercial-2563eb?style=for-the-badge" alt="PolyForm Noncommercial 1.0.0" />
+  <strong><a href="https://apps.apple.com/app/id6806798591">Get Libratory for iPhone &amp; iPad</a></strong> ·
+  <a href="https://libratory.dev/reader/#listening">Try the demo</a> ·
+  <a href="#quick-start">Desktop setup</a><br>
+  <em>Android coming soon.</em>
 </p>
 
 ---
 
 ![The narration following the printed page: the sentence being spoken is lit, and the word being said is marked inside it](docs/images/read-along.gif)
 
-<p align="center"><i>Frankenstein, narrated by Kokoro — the spoken sentence lit on the book's own page, the spoken word marked inside it.</i></p>
+<p align="center"><i>Frankenstein on desktop, narrated by Kokoro. Follow each word on the original page.</i></p>
 
-The name is *library* plus *laboratory*, and that is what it is: a workbench for the PDFs you already own.
+## Two ways to listen offline
 
-Take a book apart, clean up the OCR, translate or rewrite a chapter, pick a voice, and put it back together as an M4B audiobook — the format that carries real chapter markers, so players show the chapters — as a read-along book where the narration is highlighted on the page it was printed on, or as a bilingual edition that pairs each sentence with its translation.
+**Prepare the book on your computer.** Pick a voice, generate the narration once and [send the book to your iPhone or iPad](#from-computer-to-phone). Your phone plays the saved audio with synced highlights, so it doesn’t spend battery generating speech as you go. Your computer can stay off.
 
-It runs on your own machine: an Apple Silicon Mac, a Linux box (x86_64 or arm64, CPU is enough), or a single Docker container on a headless server.
+**Start right on your phone.** Open a PDF or EPUB, or take a photo of a printed page. Your iPhone or iPad reads it aloud using its own voices, for free, without an account or a computer. Double-tap a sentence to start there, follow the highlighted words, or lock the screen and keep listening.
 
-**Offline-first, not offline-only.** Every narrator and every AI feature has a local option — the TTS engines run on your own GPU or CPU, and translation, rewrites, cleanup, digests and chat work against Ollama or LM Studio, auto-discovered with no configuration. The cloud is strictly opt-in: add an API key and you can use DeepSeek, OpenAI, Anthropic or Gemini for the AI features, or Cartesia and ElevenLabs for their voices. Add none and, once the models have been downloaded, none of your books or audio ever leaves the machine.
+Bilingual books can play each sentence in one language, then the other. On supported devices, you can also [translate your own pages, ask questions or hear a passage in simpler words](https://libratory.dev/reader/). These optional features and cloud voices require an internet connection and credits.
 
-## What it does
+<p align="center">
+  <a href="docs/images/iphone-listen.jpg"><img src="docs/images/iphone-listen.jpg" width="32%" alt="A voice reads a photographed book page with the current sentence and word highlighted" /></a>
+  <a href="docs/images/iphone-translate.jpg"><img src="docs/images/iphone-translate.jpg" width="32%" alt="A German sentence and its English translation play in turn, with matching words highlighted" /></a>
+  <a href="docs/images/iphone-retell.jpg"><img src="docs/images/iphone-retell.jpg" width="32%" alt="A passage from Capital retold in plain language below the original page" /></a>
+</p>
+
+**[Get Libratory for iPhone and iPad](https://apps.apple.com/app/id6806798591)** · [Try bilingual playback](https://libratory.dev/reader/#two-languages)
+
+## Make audiobooks on your computer
+
+<p align="center">
+  <img src="https://img.shields.io/badge/macOS%20%7C%20Linux%20%7C%20Docker-111827?style=for-the-badge" alt="macOS Linux Docker" />
+  <img src="https://img.shields.io/badge/license-PolyForm%20Noncommercial-2563eb?style=for-the-badge" alt="PolyForm Noncommercial 1.0.0" />
+</p>
+
+This repository contains the desktop and server tools. Clean up scanned text, translate or rewrite a chapter, and pick a voice. Export an M4B audiobook with chapter markers, a read-along book with narration on the original page, or a bilingual edition that pairs each sentence with its translation.
+
+Run Libratory on an Apple Silicon Mac, a Linux box (x86_64 or arm64, CPU is enough), or a headless server with Docker.
+
+**Offline by default.** Once the models are downloaded, you can keep your books and audio on your own machine. Local voices run on your GPU or CPU. Libratory detects Ollama and LM Studio automatically for translation, rewrites, cleanup, digests and chat. You can also add an API key to use DeepSeek, OpenAI, Anthropic or Gemini for AI features, or Cartesia and ElevenLabs for their voices.
+
+### What it does
 
 - **PDF → audiobook** — it finds the chapters, narrates each one, and gives you a single M4B with chapter markers and a cover.
 - **Instant uploads** — the text is out in seconds, so you can read, search and ask questions straight away. The slow, thorough pass that can also read scanned pages is optional.
@@ -120,6 +144,17 @@ Ships with `scripts/hn-top10.mjs`, which turns any day's top Hacker News stories
 If you want "this EPUB in a cloned voice", use Ebook2Audiobook. If you want to clean up, restructure, transform, and actually work with a messy PDF collection, that's this.
 
 </details>
+
+## From computer to phone
+
+On your computer, export a **synced EPUB**. One file carries the book, the narration and the timing for the highlights.
+
+- **For one book**, send the file via AirDrop or open it in Libratory from Files.
+- **For a whole shelf** with the Mac desktop version or a source install, connect both devices to the same Wi-Fi network. Open **Phone** on your computer and follow the sharing prompts. In Libratory on your iPhone or iPad, choose **Scan a code** and scan the QR code. Download the books you want to take with you.
+
+Once a book is on your phone, you can listen offline with your computer turned off.
+
+**Using Docker?** The default setup is only reachable from the host computer, so use file transfer. If you’ve configured [network access for the shelf](docs/shelf.md), set `PUBLIC_ORIGIN` to the address your phone can reach so the QR code points there.
 
 ## Quick start
 
@@ -422,7 +457,7 @@ The database stores absolute paths to audio and PDFs, so both halves must use th
 
 A crash writes `crash.log` beside the app's data and offers to open a prefilled GitHub issue. Updates come from GitHub Releases via `electron-updater`, and the launch after one brings the Python environment forward to match — see `tasks/desktop-updates.md`.
 
-It is signed with a Developer ID certificate and notarised by Apple, so the download opens with no warning and the in-app updater can install what it finds. Every merge to main that passes the tests and was reviewed is released automatically — tagged, built, notarised and published; the details are in [packages/desktop/README.md](packages/desktop/README.md#releasing). The public download link is [get.libratory.dev/mac](https://get.libratory.dev/mac), which redirects to the newest DMG and never needs updating; `node scripts/download-stats.mjs` reports how often it has been taken. `brew install --cask subev/libratory/libratory` installs the same zip from the [Homebrew tap](https://github.com/subev/homebrew-libratory), which `pnpm ship` rewrites from each release's checksum. `scripts/vm-verify.sh` runs the whole thing inside a fresh macOS VM, checking first that the VM has no Homebrew, no Python and no cached models — this machine has all three and hides bugs because of it.
+It is signed with a Developer ID certificate and notarised by Apple, so the download opens with no warning and the in-app updater can install what it finds. Reviewed product changes on main ship automatically after the tests pass. Documentation-only updates skip publication. See [packages/desktop/README.md](packages/desktop/README.md#releasing). The public download link is [get.libratory.dev/mac](https://get.libratory.dev/mac), which redirects to the newest DMG and never needs updating; `node scripts/download-stats.mjs` reports how often it has been taken. `brew install --cask subev/libratory/libratory` installs the same zip from the [Homebrew tap](https://github.com/subev/homebrew-libratory), which `pnpm ship` rewrites from each release's checksum. `scripts/vm-verify.sh` runs the whole thing inside a fresh macOS VM, checking first that the VM has no Homebrew, no Python and no cached models — this machine has all three and hides bugs because of it.
 
 </details>
 

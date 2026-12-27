@@ -115,10 +115,11 @@ Tag it. `.github/workflows/release.yml` builds on a `v*` tag and publishes the D
 Releases, which is also where `electron-updater` looks — so the download page and the update feed
 are the same artefact, and there is nothing to keep in step by hand.
 
-**Automatically, on every merge.** `.github/workflows/deploy.yml` runs when the Test workflow
-passes on main. It first checks that every commit since the last release is covered by a recorded
-local review (see *Reviews* below) and fails the run if one is not; then `release.mjs --yes` tags
-the commit, the Release and Docker image workflows are
+**Automatically, after tests pass on main.** `.github/workflows/deploy.yml` checks that every
+commit since the last release is covered by a recorded local review (see *Reviews* below).
+It skips publication if the only changes since that tag are documentation, screenshots or the
+deploy workflow itself. A README change on top of unreleased code still ships that code.
+For a release, `release.mjs --yes` tags the commit, the Release and Docker image workflows are
 dispatched on that tag (a tag pushed with the workflow token starts no workflow by itself), and
 once the build passes `ship.mjs --unattended` publishes it and bumps the tap. Nobody looks at it
 on the way out; a bad release is fixed forward. It skips a commit main has already moved past (that
