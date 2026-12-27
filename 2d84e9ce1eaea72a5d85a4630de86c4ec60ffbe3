@@ -1,0 +1,4 @@
+Reviewed: high
+Outcome: I reviewed the complete e5663f0..2d84e9c range including all three screenshots and the workflow. Clarified credit requirements and Docker transfer, and checked that a failed tag cannot hide pending product changes. No open blockers. The Docker URL example remains in the detailed setup section. Lint, typecheck, 1462 tests with isolated local PostgreSQL, actionlint, review tests, 13 release scenarios and mobile and desktop previews passed. No device pairing or battery benchmark performed.
+By: Petur Subev
+At: 2026-12-27T16:09:26.170Z
